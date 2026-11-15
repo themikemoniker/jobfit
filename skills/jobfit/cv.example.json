@@ -1,0 +1,101 @@
+{
+  "contact": {
+    "name": "Jordan Rivera",
+    "tagline": "Data engineer for analytics platforms and reporting pipelines",
+    "location": "Lisbon, Portugal",
+    "phone": "+351 21 000 0000",
+    "email": "jordan.rivera@example.org",
+    "links": [
+      {"label": "Portfolio", "url": "https://example.org/jordan"},
+      {"label": "GitHub", "url": "https://github.com/example-jordan"}
+    ],
+    "mobility_note": "Open to relocation within the EU"
+  },
+  "profile": "Data engineer with six years building batch and streaming pipelines for retail and logistics teams. Strongest in SQL-heavy modelling, dbt, and turning messy operational data into dashboards that people use.",
+  "opportunities": [
+    "Data engineer",
+    "Analytics engineer",
+    "Data platform engineer"
+  ],
+  "skill_groups": [
+    {"title": "Data engineering", "detail": "Airflow, dbt, Spark, Kafka, Python, SQL (PostgreSQL, BigQuery)."},
+    {"title": "Platform", "detail": "Docker, Terraform, GitHub Actions, AWS (S3, Glue, ECS)."},
+    {"title": "Analytics", "detail": "Dimensional modelling, Looker, data quality testing, documentation as code."}
+  ],
+  "experience": [
+    {
+      "org": "Northwind Retail",
+      "location": "Porto, Portugal",
+      "roles": [
+        {
+          "title": "Senior Data Engineer",
+          "dates": "March 2022 - Present",
+          "bullets": [
+            "Own the nightly sales and stock pipelines feeding 40 store dashboards.",
+            "Cut the end-to-end load time from 6 hours to 70 minutes by moving transforms to dbt incremental models.",
+            "Introduced data contracts and automated tests that caught 90% of upstream schema breaks before reports ran."
+          ]
+        },
+        {
+          "title": "Data Engineer",
+          "dates": "June 2020 - February 2022",
+          "bullets": [
+            "Built the Kafka ingestion path for point-of-sale events, handling about 2 million messages a day.",
+            "Mentored two junior engineers on SQL review and pipeline testing."
+          ]
+        }
+      ]
+    },
+    {
+      "org": "Contoso Logistics",
+      "location": "Madrid, Spain",
+      "roles": [
+        {
+          "title": "Analytics Engineer",
+          "dates": "January 2019 - May 2020",
+          "bullets": [
+            "Modelled shipment and delivery-exception data for the operations team in BigQuery.",
+            "Replaced a set of manual spreadsheet reports with scheduled Looker dashboards."
+          ]
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc, Computer Science",
+      "institution": "Example University",
+      "year": "2018",
+      "note": "Thesis on incremental data processing"
+    },
+    {
+      "degree": "BSc, Information Systems",
+      "institution": "Sample Polytechnic",
+      "year": "2016"
+    }
+  ],
+  "additional_skills": [
+    {"title": "Languages", "detail": "English (fluent), Portuguese (native), Spanish (working)."},
+    {"title": "Certifications", "detail": "Certified dbt Developer (2023)."}
+  ],
+  "leadership": [
+    "Organiser of a monthly data engineering meetup, 2021 - present.",
+    "Volunteer mentor for a coding bootcamp, 2022."
+  ],
+  "funding": [
+    {"title": "Internal innovation award", "detail": "Northwind Retail, 2023, for the data quality framework."}
+  ],
+  "publications": {
+    "note": "Conference talks and articles",
+    "items": [
+      {"text": "Incremental models in practice, Data Platform Meetup Lisbon, 2023"},
+      {"text": "Testing pipelines with contracts, company engineering blog, 2022", "note": "in Portuguese"}
+    ]
+  },
+  "languages": [
+    {"lang": "English", "level": "fluent"},
+    {"lang": "Portuguese", "level": "native"},
+    {"lang": "Spanish", "level": "working"}
+  ],
+  "mobility": "Open to remote roles across Europe and to relocation within the EU."
+}

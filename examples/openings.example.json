@@ -1,0 +1,36 @@
+{
+  "openings": [
+    {
+      "id": "ex-1001",
+      "title": "Data Engineer",
+      "company": "Fabrikam Retail",
+      "url": "https://example.org/jobs/ex-1001",
+      "location": "Lisbon, Portugal (hybrid)",
+      "description": "Build and run the batch and streaming pipelines behind our store and e-commerce reporting. You will work in Python and SQL with dbt and Airflow, own data quality tests, and partner with analysts on dimensional models. Experience with Kafka or a similar event platform is a plus."
+    },
+    {
+      "id": "ex-1002",
+      "title": "Analytics Engineer",
+      "company": "Litware Logistics",
+      "url": "https://example.org/jobs/ex-1002",
+      "location": "Remote, Europe",
+      "description": "Model shipment and delivery data in our cloud warehouse and maintain the dbt project that feeds operations dashboards. Strong SQL, clear documentation habits, and experience replacing manual reporting with scheduled dashboards are the core of this role."
+    },
+    {
+      "id": "ex-1003",
+      "title": "Platform Engineer",
+      "company": "Tailspin Cloud",
+      "url": "https://example.org/jobs/ex-1003",
+      "location": "Berlin, Germany",
+      "description": "Operate the Kubernetes clusters and CI pipelines used by product teams. Infrastructure as code with Terraform, incident response, and a focus on developer experience. Limited data work; most of the role is cluster and tooling operations."
+    },
+    {
+      "id": "ex-1004",
+      "title": "Commercial Airline Pilot",
+      "company": "Skyline Air",
+      "url": "https://example.org/jobs/ex-1004",
+      "location": "Frankfurt, Germany",
+      "description": "Fly scheduled passenger routes on narrow-body aircraft. Requires a valid airline transport pilot licence, a type rating, and a minimum of 1,500 flight hours. Crew training and medical certification are mandatory."
+    }
+  ]
+}

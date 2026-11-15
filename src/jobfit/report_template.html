@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  The rankings table rows and the per-job rationale blocks are generated
+  by jobfit.render and injected at the marked placeholders; an empty match
+  set renders a graceful "no scored openings" note instead of breaking
+  the layout.
+-->
+<head>
+<meta charset="utf-8">
+<title>Job Fit Report</title>
+<style>
+@page {
+  size: A4;
+  margin: 14mm 14mm;
+}
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.35;
+  color: #1a1a1a;
+}
+
+h1 {
+  font-size: 15pt;
+  margin: 0 0 2pt;
+}
+
+.meta {
+  color: #555;
+  font-size: 8.5pt;
+  margin: 0 0 8pt;
+}
+
+h2 {
+  font-size: 10pt;
+  font-variant: small-caps;
+  font-weight: bold;
+  letter-spacing: 0.8pt;
+  border-bottom: 0.6pt solid #555;
+  padding-bottom: 1.5pt;
+  margin: 10pt 0 4pt;
+}
+
+h2:first-of-type {
+  margin-top: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.8pt;
+}
+
+th {
+  text-align: left;
+  border-bottom: 1pt solid #333;
+  padding: 2pt 4pt;
+  font-variant: small-caps;
+  letter-spacing: 0.5pt;
+}
+
+td {
+  border-bottom: 0.4pt solid #ccc;
+  padding: 2.5pt 4pt;
+  vertical-align: top;
+}
+
+td.rank,
+td.score {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+
+th.rank,
+th.score {
+  text-align: right;
+}
+
+.job {
+  margin: 0 0 7pt;
+}
+
+.job h3 {
+  font-size: 9.8pt;
+  margin: 0 0 1pt;
+}
+
+.job .url {
+  font-size: 8pt;
+  margin: 0 0 1pt;
+  word-break: break-all;
+}
+
+.job .url a {
+  color: #444;
+  text-decoration: none;
+}
+
+.rationale {
+  margin: 1pt 0 0;
+  color: #222;
+}
+
+.empty {
+  color: #555;
+  font-style: italic;
+}
+</style>
+</head>
+<body>
+<h1>Job Fit Report</h1>
+<p class="meta">CV: ${cv_name} &middot; Generated: ${generated}</p>
+<h2>Rankings</h2>
+<table>
+<thead>
+<tr><th class="rank">#</th><th class="score">Score</th><th>Title</th><th>Company</th><th>Location</th></tr>
+</thead>
+<tbody>
+${rows}
+</tbody>
+</table>
+<h2>Rationale</h2>
+${rationales}
+</body>
+</html>

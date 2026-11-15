@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# jobfit runtime state (seen-jobs memory, rendered reports)
+.jobfit/
+
+# Your own CV and its check render: never commit personal data
+/cv.json
+/cv-check.pdf
+
+# OS noise
+.DS_Store
+.ruff_cache/

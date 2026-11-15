@@ -1,0 +1,39 @@
+[project]
+name = "jobfit"
+version = "0.1.0"
+description = "Job-opening matcher and CV tailor for agentic harnesses: fetch openings, rank them against a CV via a pluggable LLM, emit a report PDF and per-job tailored CV PDFs, deduplicating past recommendations."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "weasyprint>=62",
+]
+
+[project.urls]
+Homepage = "https://github.com/Sipty/jobfit"
+Repository = "https://github.com/Sipty/jobfit"
+
+[project.scripts]
+jobfit = "jobfit.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jobfit"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# sys-level capture keeps the real stdout fd alive across the conftest
+# re-exec on macOS (fd capture would redirect fd 1 into a temp file and
+# the exec'd child's output would vanish).
+addopts = "--capture=sys"
+
+[tool.ruff.lint]
+# Bad input is reported as ValueError throughout (see the module docstrings);
+# the CLI maps ValueError to exit code 1, so TypeError would bypass that path.
+ignore = ["TRY004"]

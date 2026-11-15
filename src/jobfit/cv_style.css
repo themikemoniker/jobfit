@@ -1,0 +1,118 @@
+/* CV typography: dense two-page A4 layout.
+   Compact margins, ~9.5pt base text, bold name, small-caps section
+   headers with thin rules. Tuned for WeasyPrint. */
+
+@page {
+  size: A4;
+  margin: 11mm 12mm 12mm;
+}
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.32;
+  color: #1a1a1a;
+}
+
+h1 {
+  font-size: 16pt;
+  font-weight: bold;
+  letter-spacing: 0.3pt;
+  margin: 0 0 1pt;
+}
+
+.tagline {
+  font-size: 10pt;
+  color: #333;
+  margin: 0 0 3pt;
+}
+
+.contact {
+  font-size: 8.5pt;
+  color: #333;
+  margin: 0 0 2pt;
+}
+
+.contact a {
+  color: #333;
+  text-decoration: none;
+}
+
+.mobility-note {
+  font-size: 8.5pt;
+  font-style: italic;
+  color: #444;
+  margin: 0 0 4pt;
+}
+
+h2 {
+  font-size: 10pt;
+  font-variant: small-caps;
+  font-weight: bold;
+  letter-spacing: 0.8pt;
+  border-bottom: 0.6pt solid #555;
+  padding-bottom: 1.5pt;
+  margin: 9pt 0 4pt;
+}
+
+main > section:first-child h2 {
+  margin-top: 0;
+}
+
+p {
+  margin: 0 0 3pt;
+}
+
+ul {
+  margin: 0 0 3pt;
+  padding-left: 11pt;
+}
+
+li {
+  margin: 0 0 1.5pt;
+}
+
+/* Experience: org heading, then roles with right-floated dates. */
+.org {
+  margin: 0 0 2pt;
+}
+
+.role {
+  margin: 0 0 3pt;
+}
+
+.role-head {
+  margin: 0 0 1.5pt;
+}
+
+.dates {
+  float: right;
+  color: #444;
+  white-space: nowrap;
+}
+
+/* Dense title/detail pair layout for skills and funding groups. */
+.group p {
+  margin: 0 0 2pt;
+}
+
+/* Publications: compact list, authorship notes in lighter type. */
+ul.publications li {
+  margin: 0 0 2.5pt;
+}
+
+.pub-note {
+  font-style: italic;
+  color: #444;
+  margin: 0 0 2pt;
+}
+
+.pub-item-note {
+  color: #555;
+  font-size: 8.5pt;
+}
+
+/* One-line lists: opportunities, languages. */
+.oneline {
+  margin: 0 0 3pt;
+}
