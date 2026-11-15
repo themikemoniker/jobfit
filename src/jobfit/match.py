@@ -70,7 +70,8 @@ def _parse_entry(item: object) -> tuple[int, int, str] | None:
 def score_openings(cv: dict, openings: list, llm_command: str) -> list[dict]:
     """Score every opening against ``cv`` in ONE batched LLM call.
 
-    Returns one dict per opening with keys ``title``, ``company``, ``url``,
+    Returns one dict per opening with keys ``index`` (position in
+    ``openings``), ``title``, ``company``, ``url``,
     ``location``, ``score`` (int 0-100), ``rationale`` and ``date`` (ISO date
     of scoring), sorted by score descending (stable). Openings the LLM did not
     validly score receive score 0.
@@ -110,6 +111,7 @@ def score_openings(cv: dict, openings: list, llm_command: str) -> list[dict]:
         score, rationale = valid.get(i, (0, "No valid score was returned for this opening."))
         scored.append(
             {
+                "index": i,
                 "title": op.title,
                 "company": op.company,
                 "url": op.url,

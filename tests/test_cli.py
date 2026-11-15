@@ -11,6 +11,7 @@ import copy
 import json
 import shlex
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -144,6 +145,50 @@ def test_run_default_min_score_skips_weak_matches(tmp_path, monkeypatch, workspa
     assert "fabrikam" in job_dirs[0].name
     # Scoring + one tailor call only.
     assert int(state.read_text()) == 2
+
+
+def test_run_same_title_postings_each_get_their_own_cv(tmp_path):
+    # One company often posts the same title for several teams. Each posting
+    # must be tailored against its own description and keep its own folder.
+    jobs = {"openings": [
+        {"id": "a", "title": "Backend Engineer - Data Platform", "company": "Spotify",
+         "url": "https://example.org/a", "location": "Stockholm", "description": "TEAM-ALPHA catalog work."},
+        {"id": "b", "title": "Backend Engineer - Data Platform", "company": "Spotify",
+         "url": "https://example.org/b", "location": "Stockholm", "description": "TEAM-BETA lineage work."},
+    ]}
+    jobs_path = tmp_path / "jobs.json"
+    jobs_path.write_text(json.dumps(jobs), encoding="utf-8")
+    cv_path = tmp_path / "cv.json"
+    cv_path.write_text(json.dumps(CV), encoding="utf-8")
+    prompts = tmp_path / "prompts"
+    prompts.mkdir()
+    scoring = json.dumps([{"index": 0, "score": 80, "rationale": "a"}, {"index": 1, "score": 70, "rationale": "b"}])
+    # Saves every prompt it receives, then answers like make_llm.
+    code = (
+        "import sys, pathlib\n"
+        f"d = pathlib.Path({str(prompts)!r})\n"
+        "n = len(list(d.iterdir())) + 1\n"
+        "(d / f'{n}.txt').write_text(sys.stdin.read())\n"
+        f"sys.stdout.write({scoring!r} if n == 1 else {json.dumps(CV)!r})\n"
+    )
+    llm = f"{sys.executable} -c {shlex.quote(code)}"
+    out_dir = tmp_path / "out"
+    memory_path = tmp_path / "memory.json"
+    rc = main(["run", "--jobs", str(jobs_path), "--llm", llm, "--cv", str(cv_path),
+               "--memory", str(memory_path), "--out-dir", str(out_dir)])
+    assert rc == 0
+
+    job_dirs = sorted(d.name for d in out_dir.iterdir() if d.is_dir())
+    assert len(job_dirs) == 2
+    assert all((out_dir / name / "cv.pdf").exists() for name in job_dirs)
+    tailor_prompts = [(prompts / f"{n}.txt").read_text() for n in (2, 3)]
+    assert "TEAM-ALPHA" in tailor_prompts[0] and "TEAM-BETA" not in tailor_prompts[0]
+    assert "TEAM-BETA" in tailor_prompts[1] and "TEAM-ALPHA" not in tailor_prompts[1]
+
+    seen = SeenStore(memory_path).all()
+    assert sorted(e.url for e in seen) == ["https://example.org/a", "https://example.org/b"]
+    assert sorted(Path(e.output_dir).name for e in seen) == job_dirs
+
 
 
 def test_run_skips_seen_openings_and_returns_2(tmp_path, workspace):

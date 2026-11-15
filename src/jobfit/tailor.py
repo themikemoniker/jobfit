@@ -20,6 +20,13 @@ and profile wording.
 Allowed: rewording, reordering, tightening, dropping irrelevant sections or \
 bullets, and re-emphasising existing achievements for this role.
 
+Keywords: hiring systems filter on the words the opening uses. Where the CV \
+already shows a skill, tool or kind of work that the opening asks for, name it \
+with the opening's own wording (for example "data pipelines" instead of "ETL \
+jobs", or "stakeholder management" instead of "working with teams"), and make \
+sure it appears in the profile or skills. Never add a skill, tool or keyword \
+the CV does not already support.
+
 Strictly forbidden: inventing or altering employers, job titles, dates, \
 tools, numbers, qualifications, publications or personal details. Every fact \
 in your output must be traceable to the input CV.

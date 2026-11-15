@@ -164,10 +164,11 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
     # Tailor only worthwhile matches: above the score floor, in rank order.
     top = [s for s in scored if s["score"] >= args.min_score][: max(args.top, 0)]
+    used_dirs: set[str] = set()
     for item in top:
-        job_dir = out_dir / f"{slugify(item['company'])}-{slugify(item['title'])}"
+        job_dir = out_dir / _unique_dir_name(f"{slugify(item['company'])}-{slugify(item['title'])}", used_dirs)
         try:
-            tailored = tailor_cv(cv, _opening_for(item, openings), llm)
+            tailored = tailor_cv(cv, openings[item["index"]], llm)
         except (RuntimeError, TimeoutError, ValueError) as exc:
             _warn(f"tailoring failed for {item['title']!r} at {item['company']!r}: {exc}")
             continue
@@ -191,12 +192,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
-def _opening_for(item: dict, openings: list):
-    # Re-find the JobOpening matching the scored item to pass to the tailor.
-    for op in openings:
-        if op.title == item["title"] and op.company == item["company"]:
-            return op
-    raise ValueError(f"scored opening vanished: {item['title']!r} at {item['company']!r}")
+def _unique_dir_name(base: str, used: set[str]) -> str:
+    # Companies post one title for several teams; number the repeats so no
+    # tailored CV overwrites another from the same run.
+    name, n = base, 2
+    while name in used:
+        name, n = f"{base}-{n}", n + 1
+    used.add(name)
+    return name
 
 
 def _cmd_render(args: argparse.Namespace) -> int:

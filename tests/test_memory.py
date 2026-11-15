@@ -64,6 +64,29 @@ class TestFindMatch:
         assert hit is not None
         assert hit.url == "https://example.com/jobs/1"
 
+    def test_word_reorder_matches(self, tmp_path):
+        store = SeenStore(tmp_path / "memory.json")
+        store.record(make_entry(role="Widget Operations Analyst"))
+        assert store.find_match("Meridian GmbH", "Analyst, Widget Operations") is not None
+
+    def test_one_word_apart_titles_are_different_jobs(self, tmp_path):
+        # Character similarity is 0.81 here, yet these are different roles on one team.
+        store = SeenStore(tmp_path / "memory.json")
+        store.record(make_entry(company="Spotify", role="Senior Data Engineer - Data Platform"))
+        assert store.find_match("Spotify", "Backend Engineer - Data Platform") is None
+        assert store.find_match("Spotify", "Engineering Manager - Data Platform") is None
+
+    def test_seniority_change_is_a_different_job(self, tmp_path):
+        store = SeenStore(tmp_path / "memory.json")
+        store.record(make_entry(role="Senior Python Engineer"))
+        assert store.find_match("Meridian GmbH", "Python Engineer") is None
+
+    def test_punctuation_and_typo_variants_match(self, tmp_path):
+        store = SeenStore(tmp_path / "memory.json")
+        store.record(make_entry(role="Senior Python Engineer"))
+        assert store.find_match("Meridian GmbH", "Senior Python Engineer (m/f/d)") is not None
+        assert store.find_match("Meridian GmbH", "Senior Pyhton Engineer") is not None
+
     def test_no_match_on_different_role(self, tmp_path):
         store = SeenStore(tmp_path / "memory.json")
         store.record(make_entry())
@@ -101,9 +124,24 @@ class TestCompanyNormalization:
         assert store.find_match("Harbor Industries", "Senior Python Engineer") is None
 
 
-def test_record_is_idempotent_for_fuzzy_duplicates(tmp_path):
+def test_record_skips_the_same_posting_twice(tmp_path):
+    # A --keep-seen rerun tailors the same postings again; memory must not pile up.
     store = SeenStore(tmp_path / "memory.json")
-    store.record(make_entry(company="MERIDIAN Harbor", role="Widget Operations Analyst"))
-    # Same company, reworded role, even with a different URL: one entry only.
-    store.record(make_entry(company="MERIDIAN Harbor", role="Analyst, Widget Operations", url="https://x/2"))
+    store.record(make_entry())
+    store.record(make_entry(score=40))
+    assert len(store.all()) == 1
+
+
+def test_record_keeps_distinct_postings_with_the_same_title(tmp_path):
+    # Companies often post one title for several teams; each posting is its own recommendation.
+    store = SeenStore(tmp_path / "memory.json")
+    store.record(make_entry(url="https://example.com/jobs/1"))
+    store.record(make_entry(url="https://example.com/jobs/2"))
+    assert [e.url for e in store.all()] == ["https://example.com/jobs/1", "https://example.com/jobs/2"]
+
+
+def test_record_without_url_dedupes_on_company_and_title(tmp_path):
+    store = SeenStore(tmp_path / "memory.json")
+    store.record(make_entry(url=""))
+    store.record(make_entry(company="MERIDIAN AG", role="senior python engineer", url=""))
     assert len(store.all()) == 1

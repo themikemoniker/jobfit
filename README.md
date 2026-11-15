@@ -128,12 +128,13 @@ Outputs land in `.jobfit/out/` unless you pass `--out-dir`:
 
 - `report.pdf`: every opening ranked with scores and rationales, the "apply to these" document
 - `base_cv.pdf`: your unmodified CV, for comparison
-- `<company>-<role>/cv.pdf`: a tailored CV for each opening scoring at least `--min-score` (default 40), up to `--top` (default 5)
+- `<company>-<role>/cv.pdf`: a tailored CV for each opening scoring at least `--min-score` (default 40), up to `--top` (default 5); when one company posts the same title twice, the second folder ends in `-2`
 
 ## Seen-opening memory
 
 Recommended openings are stored in `.jobfit/memory.json` and skipped on later runs.
-Matching is fuzzy on company and role, so a reworded re-posting is still caught.
+Matching ignores word order, punctuation, gender markers such as "(m/f/d)" and small typos, so a reworded re-posting is still caught.
+A title with a different word is a different job: "Backend Engineer" and "Senior Data Engineer" on the same team are both recommended.
 `--keep-seen` turns skipping off; `--min-score 0` tailors everything in the top N.
 
 ## LLM contract
@@ -145,6 +146,7 @@ For smoke-testing without an API, use `scripts/fake_llm.py`.
 ## Tailoring guarantees
 
 The tailored CV may reword, reorder and drop material.
+Where your CV already shows a skill the opening asks for, it uses the opening's own wording for it, so keyword filters find it; it never adds a skill your CV does not show.
 `validation_guards` mechanically rejects any tailored CV that changes:
 
 - employers, or adds one
@@ -165,7 +167,7 @@ If that command is a hosted model, the CV leaves your machine under that provide
 
 ```sh
 uv sync
-uv run pytest    # 83 tests; they also exercise the real WeasyPrint render path
+uv run pytest    # 90 tests; they also exercise the real WeasyPrint render path
 uvx ruff check
 ```
 
