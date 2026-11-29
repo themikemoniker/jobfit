@@ -80,8 +80,8 @@ export JOBFIT_LLM='claude -p --model haiku'
 jobfit run --jobs openings.json
 ```
 
-You can also let jobfit collect openings from public Greenhouse and Lever boards.
-List one board per line in `companies.txt` (`greenhouse:<board>` or `lever:<board>`):
+You can also let jobfit collect openings from public Greenhouse, Lever and Ashby boards.
+List one board per line in `companies.txt` (`greenhouse:<board>`, `lever:<board>` or `ashby:<board>`):
 
 ```sh
 jobfit fetch --companies companies.txt --out openings.json

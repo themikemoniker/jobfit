@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from jobfit.fetch import fetch_companies, fetch_greenhouse, fetch_lever
+from jobfit.fetch import fetch_ashby, fetch_companies, fetch_greenhouse, fetch_lever
 
 GREENHOUSE_PAYLOAD = {
     "jobs": [
@@ -31,6 +31,21 @@ LEVER_PAYLOAD = [
         "descriptionPlain": "Ship platform tooling.",
     }
 ]
+
+ASHBY_PAYLOAD = {
+    "jobs": [
+        {
+            "id": "a1b2",
+            "title": "Product Engineer",
+            "location": "United States",
+            "isRemote": True,
+            "isListed": True,
+            "jobUrl": "https://jobs.ashbyhq.com/acme/a1b2",
+            "descriptionPlain": "Build product.",
+        },
+        {"id": "z9", "title": "Hidden", "location": "Berlin", "isListed": False, "jobUrl": "u"},
+    ]
+}
 
 
 class FakeResponse:
@@ -62,6 +77,18 @@ def test_fetch_greenhouse_maps_fields():
     assert "evil()" not in opening.description  # script body stripped
     requested = mock.call_args[0][0].full_url
     assert requested == "https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true"
+
+
+def test_fetch_ashby_maps_fields_and_skips_unlisted():
+    with patch("urllib.request.urlopen", return_value=FakeResponse(ASHBY_PAYLOAD)) as mock:
+        openings = fetch_ashby("acme")
+    (opening,) = openings  # the unlisted posting is dropped
+    assert opening.id == "a1b2"
+    assert opening.company == "Acme"
+    assert opening.url == "https://jobs.ashbyhq.com/acme/a1b2"
+    assert opening.location == "Remote - United States"  # isRemote is surfaced in the location
+    assert opening.description == "Build product."
+    assert mock.call_args[0][0].full_url == "https://api.ashbyhq.com/posting-api/job-board/acme"
 
 
 def test_fetch_lever_maps_fields():
