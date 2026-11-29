@@ -94,3 +94,20 @@ def test_render_report(tmp_path):
 def test_render_report_empty_scored_list(tmp_path):
     out = tmp_path / "empty_report.pdf"
     render_report([], out, META)
+
+
+def test_cv_headings_extract_as_whole_words(tmp_path):
+    """ATS parsers read PDF text: headings must not be split into letters."""
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if shutil.which("pdftotext") is None:
+        pytest.skip("pdftotext not installed")
+    out = tmp_path / "cv.pdf"
+    render_pdf(load_cv(Path(__file__).parent.parent / "examples" / "cv.example.json"), str(out))
+    text = subprocess.run(["pdftotext", str(out), "-"], capture_output=True, text=True, check=True).stdout
+    assert "PROFILE" in text
+    assert "EXPERIENCE" in text
+    assert "P R O F I L E" not in text and "P ro f i l e" not in text
