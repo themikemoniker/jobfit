@@ -105,8 +105,12 @@ def fetch_ashby(board: str) -> list[JobOpening]:
         if not isinstance(posting, dict) or posting.get("isListed") is False:
             continue
         location = posting.get("location") or ""
-        if posting.get("isRemote") and "remote" not in location.lower():
+        # isRemote is true for hybrid postings too; workplaceType is the reliable field.
+        workplace = str(posting.get("workplaceType") or "").lower()
+        if workplace == "remote" and "remote" not in location.lower():
             location = f"Remote - {location}" if location else "Remote"
+        elif workplace == "hybrid" and "hybrid" not in location.lower():
+            location = f"Hybrid - {location}" if location else "Hybrid"
         openings.append(
             JobOpening(
                 id=str(posting.get("id", "")),
