@@ -102,7 +102,7 @@ def fetch_ashby(board: str) -> list[JobOpening]:
     postings = data.get("jobs", []) if isinstance(data, dict) else []
     openings = []
     for posting in postings:
-        if posting.get("isListed") is False:
+        if not isinstance(posting, dict) or posting.get("isListed") is False:
             continue
         location = posting.get("location") or ""
         if posting.get("isRemote") and "remote" not in location.lower():

@@ -145,3 +145,27 @@ def test_failed_board_tolerated_with_warning(tmp_path, capsys):
     assert [o["title"] for o in data["openings"]] == ["Platform Engineer"]
     err = capsys.readouterr().err
     assert "warning" in err and "greenhouse:broken" in err
+
+
+def test_fetch_ashby_html_fallback_and_remote_location_variants():
+    payload = {
+        "jobs": [
+            {"id": "1", "title": "A", "location": "Remote - US", "isRemote": True, "jobUrl": "u1",
+             "descriptionHtml": "<p>Hello <b>world</b></p>"},
+            {"id": "2", "title": "B", "location": "", "isRemote": True, "jobUrl": "u2"},
+            None,  # a malformed entry must not drop the whole board
+        ]
+    }
+    with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
+        first, second = fetch_ashby("acme")
+    assert first.description == "Hello world"  # HTML fallback when descriptionPlain is absent
+    assert first.location == "Remote - US"  # already says remote: not prefixed twice
+    assert second.location == "Remote"  # empty location + isRemote
+
+
+def test_fetch_companies_dispatches_ashby_specs(tmp_path):
+    out = tmp_path / "openings.json"
+    with patch("urllib.request.urlopen", return_value=FakeResponse(ASHBY_PAYLOAD)):
+        fetch_companies(["ashby:acme"], str(out))
+    (opening,) = json.loads(out.read_text())["openings"]
+    assert opening["title"] == "Product Engineer"
