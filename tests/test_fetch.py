@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from jobfit.fetch import fetch_companies, fetch_greenhouse, fetch_lever
+from jobfit.fetch import fetch_ashby, fetch_companies, fetch_greenhouse, fetch_lever
 
 GREENHOUSE_PAYLOAD = {
     "jobs": [
@@ -31,6 +31,21 @@ LEVER_PAYLOAD = [
         "descriptionPlain": "Ship platform tooling.",
     }
 ]
+
+ASHBY_PAYLOAD = {
+    "jobs": [
+        {
+            "id": "a1b2",
+            "title": "Product Engineer",
+            "location": "United States",
+            "isRemote": True,
+            "isListed": True,
+            "jobUrl": "https://jobs.ashbyhq.com/acme/a1b2",
+            "descriptionPlain": "Build product.",
+        },
+        {"id": "z9", "title": "Hidden", "location": "Berlin", "isListed": False, "jobUrl": "u"},
+    ]
+}
 
 
 class FakeResponse:
@@ -62,6 +77,18 @@ def test_fetch_greenhouse_maps_fields():
     assert "evil()" not in opening.description  # script body stripped
     requested = mock.call_args[0][0].full_url
     assert requested == "https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true"
+
+
+def test_fetch_ashby_maps_fields_and_skips_unlisted():
+    with patch("urllib.request.urlopen", return_value=FakeResponse(ASHBY_PAYLOAD)) as mock:
+        openings = fetch_ashby("acme")
+    (opening,) = openings  # the unlisted posting is dropped
+    assert opening.id == "a1b2"
+    assert opening.company == "Acme"
+    assert opening.url == "https://jobs.ashbyhq.com/acme/a1b2"
+    assert opening.location == "Remote - United States"  # isRemote is surfaced in the location
+    assert opening.description == "Build product."
+    assert mock.call_args[0][0].full_url == "https://api.ashbyhq.com/posting-api/job-board/acme"
 
 
 def test_fetch_lever_maps_fields():
@@ -118,3 +145,27 @@ def test_failed_board_tolerated_with_warning(tmp_path, capsys):
     assert [o["title"] for o in data["openings"]] == ["Platform Engineer"]
     err = capsys.readouterr().err
     assert "warning" in err and "greenhouse:broken" in err
+
+
+def test_fetch_ashby_html_fallback_and_remote_location_variants():
+    payload = {
+        "jobs": [
+            {"id": "1", "title": "A", "location": "Remote - US", "isRemote": True, "jobUrl": "u1",
+             "descriptionHtml": "<p>Hello <b>world</b></p>"},
+            {"id": "2", "title": "B", "location": "", "isRemote": True, "jobUrl": "u2"},
+            None,  # a malformed entry must not drop the whole board
+        ]
+    }
+    with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
+        first, second = fetch_ashby("acme")
+    assert first.description == "Hello world"  # HTML fallback when descriptionPlain is absent
+    assert first.location == "Remote - US"  # already says remote: not prefixed twice
+    assert second.location == "Remote"  # empty location + isRemote
+
+
+def test_fetch_companies_dispatches_ashby_specs(tmp_path):
+    out = tmp_path / "openings.json"
+    with patch("urllib.request.urlopen", return_value=FakeResponse(ASHBY_PAYLOAD)):
+        fetch_companies(["ashby:acme"], str(out))
+    (opening,) = json.loads(out.read_text())["openings"]
+    assert opening["title"] == "Product Engineer"

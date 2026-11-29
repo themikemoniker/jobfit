@@ -23,7 +23,7 @@ The matching, tailoring guards and PDF rendering are deterministic code; you sup
    - If not, read the user's CV (PDF, DOCX or text) and convert it to the JSON format in `cv.example.json` (next to this file). Required keys: `contact.name` and `experience` (each entry has `org` and `roles`, each role has `title`, `dates` and `bullets`). Every other section is optional; include only the sections the CV has.
    - Validate and check the layout: `jobfit render --cv cv.json --out cv-check.pdf`. Ask the user to open `cv-check.pdf` and confirm the content before continuing. Exit code 1 means validation failed; fix the JSON and render again.
 3. Get the target roles and locations from the user if you do not already have them. Keep them in your harness memory, not in `cv.json`.
-4. Find openings. Use your own web search, or `jobfit fetch --companies companies.txt --out openings.json` for public Greenhouse and Lever boards. Write the openings as `{"openings": [{"id", "title", "company", "url", "location", "description"}]}`. `title` and `company` are required; `description` should be the posting text.
+4. Find openings. Use your own web search, or `jobfit fetch --companies companies.txt --out openings.json` for public Greenhouse, Lever and Ashby boards. Write the openings as `{"openings": [{"id", "title", "company", "url", "location", "description"}]}`. `title` and `company` are required; `description` should be the posting text.
 5. Run jobfit with the headless command of the harness you are running in:
 
    | Harness | `--llm` command |

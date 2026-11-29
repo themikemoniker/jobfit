@@ -1,7 +1,7 @@
-"""Fetch job openings from public Greenhouse and Lever job boards.
+"""Fetch job openings from public Greenhouse, Lever and Ashby job boards.
 
 Pure stdlib: urllib for HTTP, regex + html.unescape for HTML stripping.
-fetch_companies fans out over "greenhouse:<board>"/"lever:<board>" specs,
+fetch_companies fans out over "greenhouse:<board>"/"lever:<board>"/"ashby:<board>" specs,
 tolerates per-board failures, dedupes by (id, company) and dumps the result
 with jobfit.jobs.dump_openings.
 """
@@ -18,13 +18,10 @@ from jobfit.jobs import JobOpening, dump_openings
 
 _GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true"
 _LEVER_URL = "https://api.lever.co/v0/postings/{board}?mode=json"
+_ASHBY_URL = "https://api.ashbyhq.com/posting-api/job-board/{board}"
 
 _TIMEOUT = 30
 _HEADERS = {"User-Agent": "jobfit/0.1"}
-_FETCHERS = {
-    "greenhouse": ("greenhouse", _GREENHOUSE_URL),
-    "lever": ("lever", _LEVER_URL),
-}
 
 # Tags whose content must go entirely, tags that start a new line, any other tag.
 _SCRIPT_STYLE = re.compile(r"(?is)<(script|style)\b[^>]*>.*?</\1\s*>")
@@ -99,18 +96,49 @@ def fetch_lever(board: str) -> list[JobOpening]:
     return openings
 
 
+def fetch_ashby(board: str) -> list[JobOpening]:
+    """Fetch all listed postings from an Ashby job board."""
+    data = _get_json(_ASHBY_URL.format(board=board))
+    postings = data.get("jobs", []) if isinstance(data, dict) else []
+    openings = []
+    for posting in postings:
+        if not isinstance(posting, dict) or posting.get("isListed") is False:
+            continue
+        location = posting.get("location") or ""
+        if posting.get("isRemote") and "remote" not in location.lower():
+            location = f"Remote - {location}" if location else "Remote"
+        openings.append(
+            JobOpening(
+                id=str(posting.get("id", "")),
+                title=posting.get("title", ""),
+                company=_board_company(board),
+                url=posting.get("jobUrl", "") or "",
+                location=location,
+                description=posting.get("descriptionPlain", "") or _strip_html(posting.get("descriptionHtml") or ""),
+            )
+        )
+    return openings
+
+
+_FETCHERS = {
+    "greenhouse": fetch_greenhouse,
+    "lever": fetch_lever,
+    "ashby": fetch_ashby,
+}
+
+
 def fetch_companies(specs: list[str], out_path: str) -> None:
     """Fetch several boards into one openings file.
 
-    Specs look like "greenhouse:acme" or "lever:acme". A failed board prints a
+    Specs look like "greenhouse:acme", "lever:acme" or "ashby:acme". A failed board prints a
     warning to stderr and the rest continue. Results are deduped by (id, company).
     """
     by_key: dict[tuple[str, str], JobOpening] = {}
     for spec in specs:
         prefix, _, board = spec.partition(":")
         if not board or prefix.lower() not in _FETCHERS:
-            raise ValueError(f"unknown spec: {spec!r} (expected 'greenhouse:<board>' or 'lever:<board>')")
-        fetcher = fetch_greenhouse if prefix.lower() == "greenhouse" else fetch_lever
+            raise ValueError(f"unknown spec: {spec!r} (expected 'greenhouse:<board>', 'lever:<board>' or 'ashby:<board>')")
+        fetcher = _FETCHERS[prefix.lower()]
         try:
             openings = fetcher(board)
         except Exception as exc:  # noqa: BLE001 - one bad board must not stop the others

@@ -87,7 +87,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_fetch = sub.add_parser("fetch", help="fetch openings from job boards")
-    p_fetch.add_argument("--companies", required=True, help="file with one board spec per line: greenhouse:<board> or lever:<board>")
+    p_fetch.add_argument("--companies", required=True, help="file with one board spec per line: greenhouse:<board>, lever:<board> or ashby:<board>")
     p_fetch.add_argument("--out", required=True, help="output openings JSON file")
 
     p_run = sub.add_parser("run", help="score openings and emit report + tailored CVs")
