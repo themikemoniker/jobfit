@@ -39,6 +39,7 @@ ASHBY_PAYLOAD = {
             "title": "Product Engineer",
             "location": "United States",
             "isRemote": True,
+            "workplaceType": "Remote",
             "isListed": True,
             "jobUrl": "https://jobs.ashbyhq.com/acme/a1b2",
             "descriptionPlain": "Build product.",
@@ -150,9 +151,9 @@ def test_failed_board_tolerated_with_warning(tmp_path, capsys):
 def test_fetch_ashby_html_fallback_and_remote_location_variants():
     payload = {
         "jobs": [
-            {"id": "1", "title": "A", "location": "Remote - US", "isRemote": True, "jobUrl": "u1",
+            {"id": "1", "title": "A", "location": "Remote - US", "workplaceType": "Remote", "jobUrl": "u1",
              "descriptionHtml": "<p>Hello <b>world</b></p>"},
-            {"id": "2", "title": "B", "location": "", "isRemote": True, "jobUrl": "u2"},
+            {"id": "2", "title": "B", "location": "", "workplaceType": "Remote", "jobUrl": "u2"},
             None,  # a malformed entry must not drop the whole board
         ]
     }
@@ -169,3 +170,17 @@ def test_fetch_companies_dispatches_ashby_specs(tmp_path):
         fetch_companies(["ashby:acme"], str(out))
     (opening,) = json.loads(out.read_text())["openings"]
     assert opening["title"] == "Product Engineer"
+
+
+def test_fetch_ashby_hybrid_is_not_labelled_remote():
+    """Ashby sets isRemote=true on hybrid postings; only workplaceType says what they are."""
+    payload = {"jobs": [
+        {"id": "h", "title": "H", "location": "San Francisco", "isRemote": True, "workplaceType": "Hybrid", "jobUrl": "u"},
+        {"id": "o", "title": "O", "location": "Austin", "isRemote": False, "workplaceType": "OnSite", "jobUrl": "u"},
+        {"id": "n", "title": "N", "location": "Denver", "isRemote": True, "jobUrl": "u"},
+    ]}
+    with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
+        hybrid, onsite, unknown = fetch_ashby("acme")
+    assert hybrid.location == "Hybrid - San Francisco"
+    assert onsite.location == "Austin"
+    assert unknown.location == "Denver"  # no workplaceType: do not guess remote from isRemote
